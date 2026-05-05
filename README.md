@@ -21,3 +21,14 @@ yarn dev
 ```
 
 Copy `.env.example` to `.env.local` and replace secrets before production use.
+
+## Guides
+
+- API usage: [docs/API_GUIDE.md](docs/API_GUIDE.md)
+- Project structure: [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)
+
+## Common UI Catalog
+
+Run `yarn dev` and open `http://localhost:3000`.
+
+The main page is an Ant Design catalog with reusable tabs for common UI, forms, modal/confirm, table/search, API methods, upload/download, and project structure.

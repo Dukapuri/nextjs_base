@@ -11,6 +11,12 @@ export type ApiRequestOptions = {
   headers?: Record<string, string>;
 };
 
+export type ApiDownloadResult = {
+  blob: Blob;
+  fileName: string;
+  contentType?: string;
+};
+
 export const axiosApiClient = axios.create({
   baseURL: env.apiBaseUrl,
   timeout: 15000,
@@ -63,5 +69,38 @@ export const api = {
         ...options?.headers,
         "Content-Type": "multipart/form-data"
       }
-    })
+    }),
+  download: async (path: string, options?: ApiRequestOptions): Promise<ApiDownloadResult> => {
+    const response = await axiosApiClient.get<Blob>(buildApiUrl(path, options?.query), {
+      signal: options?.signal,
+      headers: options?.headers,
+      responseType: "blob"
+    });
+    const disposition = response.headers["content-disposition"];
+    const fileName = extractFileName(disposition) ?? "download.bin";
+
+    return {
+      blob: response.data,
+      fileName,
+      contentType: stringHeader(response.headers["content-type"])
+    };
+  }
 };
+
+function extractFileName(contentDisposition?: string) {
+  if (!contentDisposition) {
+    return null;
+  }
+
+  const encodedMatch = contentDisposition.match(/filename\*=UTF-8''([^;]+)/);
+  if (encodedMatch?.[1]) {
+    return decodeURIComponent(encodedMatch[1]);
+  }
+
+  const match = contentDisposition.match(/filename="?([^";]+)"?/);
+  return match?.[1] ?? null;
+}
+
+function stringHeader(value: unknown) {
+  return typeof value === "string" ? value : undefined;
+}
