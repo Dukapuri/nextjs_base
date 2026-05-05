@@ -25,6 +25,7 @@ Copy `.env.example` to `.env.local` and replace secrets before production use.
 ## Guides
 
 - API usage: [docs/API_GUIDE.md](docs/API_GUIDE.md)
+- Common systems: [docs/COMMON_SYSTEMS.md](docs/COMMON_SYSTEMS.md)
 - Project structure: [docs/PROJECT_STRUCTURE.md](docs/PROJECT_STRUCTURE.md)
 
 ## Common UI Catalog

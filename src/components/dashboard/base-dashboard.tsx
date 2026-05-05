@@ -49,9 +49,11 @@ import { useAppMessage } from "@/hooks/use-app-message";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useDisclosure } from "@/hooks/use-disclosure";
+import { useFileDownload } from "@/hooks/use-file-download";
 import { useZodForm } from "@/lib/form/use-zod-form";
 import { api } from "@/lib/api/client";
 import { toFormData } from "@/lib/upload/form-data";
+import { queryKeys } from "@/lib/query/query-keys";
 import type { PageResponse } from "@/types/api";
 import type { Resource, ResourceBody } from "@/types/resource";
 
@@ -135,6 +137,7 @@ export function BaseDashboard() {
   const confirm = useConfirm();
   const modal = useDisclosure();
   const drawer = useDisclosure();
+  const fileDownload = useFileDownload();
 
   const searchForm = useZodForm(searchFormSchema, {
     keyword: "",
@@ -145,7 +148,7 @@ export function BaseDashboard() {
   const debouncedKeyword = useDebounce(keyword, 300);
 
   const resourcesQuery = useApiQuery<PageResponse<Resource>>({
-    queryKey: ["mock", "resources", debouncedKeyword, status],
+    queryKey: queryKeys.resources({ keyword: debouncedKeyword, status }),
     path: apiEndpoints.resources,
     query: {
       page: 1,
@@ -499,7 +502,16 @@ export function BaseDashboard() {
                 <Col xs={24} xl={12}>
                   <SectionCard eyebrow="Download" title="다운로드와 모달/컨펌">
                     <Space wrap>
-                      <Button type="primary" icon={<CloudDownloadOutlined />} onClick={() => api.download(apiEndpoints.download).then((file) => message.success(`${file.fileName} 다운로드 API 호출 완료`))}>
+                      <Button
+                        type="primary"
+                        icon={<CloudDownloadOutlined />}
+                        loading={fileDownload.downloading}
+                        onClick={() =>
+                          fileDownload.download(apiEndpoints.download).then((file) => {
+                            message.success(`${file.fileName} 다운로드 API 호출 완료`);
+                          })
+                        }
+                      >
                         Download API 호출
                       </Button>
                       <Button onClick={modal.onOpen}>Modal 열기</Button>

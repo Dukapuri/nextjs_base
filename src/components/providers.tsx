@@ -5,14 +5,18 @@ import { App, ConfigProvider, theme } from "antd";
 import { useState, type ReactNode } from "react";
 
 import { createQueryClient } from "@/lib/query/query-client";
+import { useUiStore } from "@/stores/ui-store";
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(() => createQueryClient());
+  const themeMode = useUiStore((state) => state.themeMode);
+  const density = useUiStore((state) => state.density);
 
   return (
     <ConfigProvider
+      componentSize={density === "compact" ? "small" : "middle"}
       theme={{
-        algorithm: theme.defaultAlgorithm,
+        algorithm: themeMode === "dark" ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
           colorPrimary: "#315f4d",
           colorInfo: "#315f4d",

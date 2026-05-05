@@ -36,23 +36,18 @@ import { mockOrgTree } from "@/features/approval-line/mock-org-data";
 import { filterOrgUsers, findOrgUser, flattenOrgUsers, toOrgTreeData } from "@/features/approval-line/org-utils";
 import {
   approvalRoleLabels,
-  type ApprovalLine,
   type ApprovalRole,
   type OrgUser,
   type SavedApprovalLine
 } from "@/features/approval-line/types";
+import { formatDateTime } from "@/lib/date/format";
+import { useApprovalLineStore } from "@/stores/approval-line-store";
 
 const roleOptions: Array<{ label: string; value: ApprovalRole }> = [
   { label: "참조인", value: "reference" },
   { label: "검토자", value: "reviewer" },
   { label: "승인자", value: "approver" }
 ];
-
-const emptyApprovalLine: ApprovalLine = {
-  reference: [],
-  reviewer: [],
-  approver: []
-};
 
 const roleTagColor: Record<ApprovalRole, string> = {
   reference: "blue",
@@ -68,8 +63,13 @@ export function ApprovalLinePopupDemo() {
   const [keyword, setKeyword] = useState("");
   const [selectedUserId, setSelectedUserId] = useState<string>(allUsers[0]?.id ?? "");
   const [targetRole, setTargetRole] = useState<ApprovalRole>("reviewer");
-  const [approvalLine, setApprovalLine] = useState<ApprovalLine>(emptyApprovalLine);
-  const [savedLines, setSavedLines] = useState<SavedApprovalLine[]>([]);
+  const approvalLine = useApprovalLineStore((state) => state.draft);
+  const savedLines = useApprovalLineStore((state) => state.savedLines);
+  const addUser = useApprovalLineStore((state) => state.addUser);
+  const removeDraftUser = useApprovalLineStore((state) => state.removeUser);
+  const saveDraft = useApprovalLineStore((state) => state.saveDraft);
+  const removeSavedLine = useApprovalLineStore((state) => state.removeSavedLine);
+  const clearSavedLines = useApprovalLineStore((state) => state.clearSavedLines);
   const selectedUser = findOrgUser(allUsers, selectedUserId);
   const filteredUsers = filterOrgUsers(allUsers, keyword);
 
@@ -77,7 +77,7 @@ export function ApprovalLinePopupDemo() {
     {
       title: "생성일",
       dataIndex: "createdAt",
-      render: (value: string) => new Date(value).toLocaleString("ko-KR")
+      render: (value: string) => formatDateTime(value)
     },
     {
       title: "참조인",
@@ -99,7 +99,7 @@ export function ApprovalLinePopupDemo() {
           size="small"
           danger
           icon={<DeleteOutlined />}
-          onClick={() => setSavedLines((lines) => lines.filter((line) => line.id !== record.id))}
+          onClick={() => removeSavedLine(record.id)}
         />
       )
     }
@@ -111,34 +111,22 @@ export function ApprovalLinePopupDemo() {
       return;
     }
 
-    setApprovalLine((line) => addUserToApprovalLine(line, selectedUser, role));
+    addUser(selectedUser, role);
     message.success(`${selectedUser.name} 님을 ${approvalRoleLabels[role]}에 추가했습니다.`);
   }
 
   function removeUser(role: ApprovalRole, userId: string) {
-    setApprovalLine((line) => ({
-      ...line,
-      [role]: line[role].filter((user) => user.id !== userId)
-    }));
+    removeDraftUser(role, userId);
   }
 
   function saveApprovalLine() {
-    const total = Object.values(approvalLine).flat().length;
+    const savedLine = saveDraft();
 
-    if (total === 0) {
+    if (!savedLine) {
       message.error("결재선에 사용자를 한 명 이상 추가하세요.");
       return;
     }
 
-    setSavedLines((lines) => [
-      {
-        id: crypto.randomUUID(),
-        createdAt: new Date().toISOString(),
-        ...approvalLine
-      },
-      ...lines
-    ]);
-    setApprovalLine(emptyApprovalLine);
     popup.onClose();
     message.success("결재선이 상태 목록에 추가되었습니다.");
   }
@@ -157,7 +145,7 @@ export function ApprovalLinePopupDemo() {
             <Button type="primary" size="large" icon={<ApartmentOutlined />} onClick={popup.onOpen}>
               조직도 팝업 열기
             </Button>
-            <Button size="large" onClick={() => setSavedLines([])}>
+            <Button size="large" onClick={clearSavedLines}>
               상태 초기화
             </Button>
           </Space>
@@ -273,7 +261,7 @@ export function ApprovalLinePopupDemo() {
                             icon={<UserAddOutlined />}
                             onClick={() => {
                               setSelectedUserId(user.id);
-                              setApprovalLine((line) => addUserToApprovalLine(line, user, targetRole));
+                              addUser(user, targetRole);
                             }}
                           >
                             추가
@@ -336,23 +324,6 @@ export function ApprovalLinePopupDemo() {
       </Modal>
     </main>
   );
-}
-
-function addUserToApprovalLine(line: ApprovalLine, user: OrgUser, role: ApprovalRole): ApprovalLine {
-  const nextLine = removeUserFromAllRoles(line, user.id);
-
-  return {
-    ...nextLine,
-    [role]: [...nextLine[role], user]
-  };
-}
-
-function removeUserFromAllRoles(line: ApprovalLine, userId: string): ApprovalLine {
-  return {
-    reference: line.reference.filter((user) => user.id !== userId),
-    reviewer: line.reviewer.filter((user) => user.id !== userId),
-    approver: line.approver.filter((user) => user.id !== userId)
-  };
 }
 
 function RoleBucket({ role, users, onRemove }: { role: ApprovalRole; users: OrgUser[]; onRemove: (userId: string) => void }) {

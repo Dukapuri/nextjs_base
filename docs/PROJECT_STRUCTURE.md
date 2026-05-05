@@ -24,6 +24,9 @@ src/
   hooks/
     use-api-query.ts       # GET query hook
     use-api-mutation.ts    # POST/PUT/PATCH/DELETE/multipart mutation hook
+    use-file-download.ts   # Blob download helper
+    use-permission.ts      # role permission check
+    use-table-state.ts     # common table state
     use-app-message.ts     # AntD App message/notification wrapper
     use-confirm.ts         # confirm modal wrapper
     use-debounce.ts        # search debounce
@@ -38,6 +41,7 @@ src/
     api/                   # server response helper and mock data
   stores/
     ui-store.ts            # Zustand UI state
+    approval-line-store.ts # approval line draft/saved state
   types/
     api.ts                 # ApiResponse, PageResponse
     resource.ts            # mock resource contracts
