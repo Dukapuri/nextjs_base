@@ -4,7 +4,7 @@ import { useHealthQuery } from "@/hooks/use-health-query";
 
 export function HealthCard() {
   const { data, isLoading, error } = useHealthQuery();
-  const health = data?.ok ? data.data : null;
+  const health = data ?? null;
 
   return (
     <section className="panel health-panel">

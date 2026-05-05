@@ -2,8 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { getApi } from "@/lib/api/fetchers";
-import type { ApiResponse } from "@/types/api";
+import { api } from "@/lib/api/client";
 
 type HealthPayload = {
   service: string;
@@ -14,6 +13,6 @@ type HealthPayload = {
 export function useHealthQuery() {
   return useQuery({
     queryKey: ["mock", "health"],
-    queryFn: () => getApi<ApiResponse<HealthPayload>>("/mock/health")
+    queryFn: () => api.get<HealthPayload>("/mock/health")
   });
 }

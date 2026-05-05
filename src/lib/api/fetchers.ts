@@ -1,18 +1,23 @@
-import { apiClient } from "@/lib/api/client";
+import { api, axiosApiClient } from "@/lib/api/client";
+import type { QueryParams } from "@/lib/api/api-utils";
 
-export async function getApi<T>(url: string, params?: Record<string, unknown>) {
-  const response = await apiClient.get<T>(url, { params });
-  return response.data;
+export async function getApi<T>(url: string, query?: QueryParams) {
+  return api.get<T>(url, { query });
 }
 
 export async function postApi<TResponse, TBody = unknown>(url: string, body?: TBody) {
-  const response = await apiClient.post<TResponse>(url, body);
-  return response.data;
+  return api.post<TResponse, TBody>(url, body);
 }
 
 export async function postMultipartApi<TResponse>(url: string, formData: FormData) {
-  const response = await apiClient.post<TResponse>(url, formData, {
-    headers: { "Content-Type": "multipart/form-data" }
+  return api.multipart<TResponse>(url, formData);
+}
+
+export async function downloadApi(url: string, query?: QueryParams) {
+  const response = await axiosApiClient.get<Blob>(url, {
+    params: query,
+    responseType: "blob"
   });
+
   return response.data;
 }

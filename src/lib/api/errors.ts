@@ -4,6 +4,7 @@ export class ApiClientError extends Error {
   code: string;
   status?: number;
   details?: unknown;
+  requestId?: string;
 
   constructor(error: ApiErrorShape) {
     super(error.message);
@@ -11,6 +12,7 @@ export class ApiClientError extends Error {
     this.code = error.code;
     this.status = error.status;
     this.details = error.details;
+    this.requestId = error.requestId;
   }
 }
 

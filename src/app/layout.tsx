@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { Providers } from "@/components/providers";
 
+import "antd/dist/reset.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

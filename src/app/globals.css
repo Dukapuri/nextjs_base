@@ -25,6 +25,39 @@ body {
   font-family: Georgia, "Times New Roman", serif;
 }
 
+.antd-shell {
+  width: min(1240px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 32px 0 72px;
+}
+
+.antd-hero {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 24px;
+  align-items: stretch;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  padding: 42px;
+  background:
+    linear-gradient(135deg, rgba(255, 252, 244, 0.94), rgba(255, 252, 244, 0.76)),
+    radial-gradient(circle at 80% 20%, rgba(190, 90, 56, 0.18), transparent 32%);
+  box-shadow: var(--shadow);
+}
+
+.antd-hero h1 {
+  max-width: 780px;
+}
+
+.hero-status-card {
+  align-self: end;
+}
+
+.dashboard-row {
+  margin-top: 18px;
+}
+
 button,
 input {
   font: inherit;
